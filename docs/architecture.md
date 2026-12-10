@@ -30,13 +30,13 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 Record your plan here before editing code.
 
-- Presentation tier decision:
-- Logic tier decision:
-- Data tier decision:
-- Activity tracking approach:
-- Team management approach:
-- Leaderboard approach:
-- Workout suggestions approach:
+- Presentation tier decision: the Activities, Teams, Leaderboard, and Workouts pages use `getJson` and a new `postJson` helper in `octofit-tracker/frontend/src/api/client.ts`. Errors are shown in a `role="alert"` element. The frontend does not compute points or rankings.
+- Logic tier decision: routes in `octofit-tracker/backend/src/routes/api.ts` stay thin; validation and business logic live in `octofit-tracker/backend/src/services/octofitService.ts`. Malformed IDs return `400`; well-formed IDs that do not exist return `404`. Errors carrying a `status` are converted to JSON responses, never 500 for cast errors.
+- Data tier decision: fields required by the tests are marked `required` in the models under `octofit-tracker/backend/src/models`. `occurredAt` is required with no model default; the service sets it on creation, because the data contract requires it to be missing on an empty `Activity`. No other schema changes except `User.email`, which is unique and stored lowercase and trimmed so the seed upsert and email lookups match one user.
+- Activity tracking approach: `points` = `minutes` (1 point per minute), matching the seed data. The rule is a single constant in the service. POST validates `userId` and `teamId`, returning `400` if malformed and `404` if they do not exist.
+- Team management approach: `POST /api/teams` requires `name` and `mascot` (otherwise `400`), and optionally accepts `members` as valid user IDs (malformed IDs return `400`, unknown users return `404`). The Teams page shows the list and includes a creation form.
+- Leaderboard approach: sum points per team, sort descending, and assign `rank` starting at 1. All teams are included, including those with no activities (0 points).
+- Workout suggestions approach: the first suggestion is chosen from the user's `fitnessGoal`; if absent, from recent activity type (`run` and `cycle` → `endurance`, `strength` → `strength`). The `reason` states the criterion used. Unknown emails return `404`.
 
 ## Test plan
 
