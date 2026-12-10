@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { getJson } from '../api/client.js';
 import { useJsonResource } from '../api/useJsonResource.js';
 import type { WorkoutSuggestion } from '../api/types.js';
 import { ResourcePanel } from './ResourcePanel.js';
@@ -11,7 +12,7 @@ export default function Workouts() {
   const [draftEmail, setDraftEmail] = useState(defaultEmail);
   const [email, setEmail] = useState(defaultEmail);
   const path = `/api/workouts/suggestions/${encodeURIComponent(email)}`;
-  const { state } = useJsonResource<WorkoutsResponse>(path, 'Unable to load workout suggestions right now.');
+  const { state } = useJsonResource(path, () => getJson<WorkoutsResponse>(path), 'Unable to load workout suggestions right now.');
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

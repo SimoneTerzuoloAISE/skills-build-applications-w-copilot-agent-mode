@@ -1,11 +1,14 @@
+import { getJson } from '../api/client.js';
 import { useJsonResource } from '../api/useJsonResource.js';
 import type { Activity } from '../api/types.js';
 import { ResourcePanel } from './ResourcePanel.js';
 
 type ActivitiesResponse = { activities: Activity[] };
 
+const path = '/api/activities';
+
 export default function Activities() {
-  const { state } = useJsonResource<ActivitiesResponse>('/api/activities', 'Unable to load activities right now.');
+  const { state } = useJsonResource(path, () => getJson<ActivitiesResponse>(path), 'Unable to load activities right now.');
 
   return (
     <ResourcePanel

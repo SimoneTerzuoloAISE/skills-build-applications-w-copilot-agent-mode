@@ -1,11 +1,14 @@
+import { getJson } from '../api/client.js';
 import { useJsonResource } from '../api/useJsonResource.js';
 import type { LeaderboardEntry } from '../api/types.js';
 import { ResourcePanel } from './ResourcePanel.js';
 
 type LeaderboardResponse = { leaderboard: LeaderboardEntry[] };
 
+const path = '/api/leaderboard';
+
 export default function Leaderboard() {
-  const { state } = useJsonResource<LeaderboardResponse>('/api/leaderboard', 'Unable to load the leaderboard right now.');
+  const { state } = useJsonResource(path, () => getJson<LeaderboardResponse>(path), 'Unable to load the leaderboard right now.');
 
   return (
     <ResourcePanel

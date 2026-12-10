@@ -1,13 +1,15 @@
 import { useState, type FormEvent } from 'react';
-import { postJson } from '../api/client.js';
+import { getJson, postJson } from '../api/client.js';
 import { useJsonResource } from '../api/useJsonResource.js';
 import type { Team } from '../api/types.js';
 import { ResourcePanel } from './ResourcePanel.js';
 
 type TeamsResponse = { teams: Team[] };
 
+const path = '/api/teams';
+
 export default function Teams() {
-  const { state, reload } = useJsonResource<TeamsResponse>('/api/teams', 'Unable to load teams right now.');
+  const { state, reload } = useJsonResource(path, () => getJson<TeamsResponse>(path), 'Unable to load teams right now.');
   const [name, setName] = useState('');
   const [mascot, setMascot] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
